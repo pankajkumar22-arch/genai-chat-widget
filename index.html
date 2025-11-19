@@ -15,34 +15,30 @@
       min-height: 100vh;
     }
 
+    /* Floating container for button + pill */
     .chatbot-container {
       position: fixed;
       bottom: 24px;
       right: 24px;
       z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
     }
 
+    /* Small pill message (hidden by default) */
     .chatbot-pill {
-      display: flex;
+      display: none;
       align-items: center;
       gap: 8px;
       padding: 10px 14px;
       border-radius: 999px;
       background: #ffffff;
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
-      margin-bottom: 10px;
       max-width: 260px;
       font-size: 13px;
       cursor: pointer;
-    }
-
-    .chatbot-pill-close {
-      border: none;
-      background: transparent;
-      font-size: 14px;
-      cursor: pointer;
-      padding: 0;
-      line-height: 1;
     }
 
     .chatbot-pill-logo {
@@ -58,6 +54,12 @@
       flex-shrink: 0;
     }
 
+    /* Show pill only on hover over container (button or pill area) */
+    .chatbot-container:hover .chatbot-pill {
+      display: flex !important;
+    }
+
+    /* Round floating button */
     .chatbot-button {
       width: 56px;
       height: 56px;
@@ -73,13 +75,14 @@
       font-size: 24px;
     }
 
+    /* Chat window */
     .chatbot-window {
       position: fixed;
-      bottom: 92px;
+      bottom: 92px; /* above button */
       right: 24px;
       width: 320px;
       max-height: 420px;
-      display: none;
+      display: none;            /* hidden initially */
       flex-direction: column;
       background: #ffffff;
       border-radius: 16px;
@@ -102,12 +105,24 @@
       font-weight: 600;
     }
 
+    .chatbot-close-btn {
+      border: none;
+      background: transparent;
+      font-size: 16px;
+      cursor: pointer;
+      padding: 0;
+      line-height: 1;
+      color: #fff;
+    }
+
     .chatbot-window-body {
       padding: 10px 12px;
       font-size: 13px;
       overflow-y: auto;
       background: #fafafa;
       flex: 1;
+      display: flex;
+      flex-direction: column;
     }
 
     .chatbot-message {
@@ -160,9 +175,12 @@
   </style>
 </head>
 <body>
+  <!-- Your normal page content would go here -->
+
+  <!-- Floating chatbot UI (button + hover pill) -->
   <div class="chatbot-container">
+    <!-- Hover message pill -->
     <div class="chatbot-pill" id="chatbotPill">
-      <button class="chatbot-pill-close" id="pillCloseBtn">&times;</button>
       <div>
         <div style="font-weight:600;font-size:12px;">Hi! I’m your AI assistant</div>
         <div style="font-size:11px;">Here to help with documents and queries.</div>
@@ -170,15 +188,17 @@
       <div class="chatbot-pill-logo">🤖</div>
     </div>
 
+    <!-- Round chatbot button -->
     <button class="chatbot-button" id="chatbotToggleBtn">
       💬
     </button>
   </div>
 
+  <!-- Chat window -->
   <div class="chatbot-window" id="chatbotWindow">
     <div class="chatbot-window-header">
       <span>GenAI Assistant</span>
-      <button class="chatbot-pill-close" id="chatbotCloseBtn">&times;</button>
+      <button class="chatbot-close-btn" id="chatbotCloseBtn">&times;</button>
     </div>
     <div class="chatbot-window-body" id="chatbotMessages">
       <div class="chatbot-message bot">
@@ -198,7 +218,6 @@
 
   <script>
     const pill = document.getElementById("chatbotPill");
-    const pillCloseBtn = document.getElementById("pillCloseBtn");
     const toggleBtn = document.getElementById("chatbotToggleBtn");
     const windowEl = document.getElementById("chatbotWindow");
     const closeBtn = document.getElementById("chatbotCloseBtn");
@@ -206,19 +225,22 @@
     const sendBtn = document.getElementById("chatbotSendBtn");
     const messages = document.getElementById("chatbotMessages");
 
-    function toggleChat() {
-      const isOpen = windowEl.style.display === "flex";
-      windowEl.style.display = isOpen ? "none" : "flex";
+    function openChat() {
+      windowEl.style.display = "flex";
     }
 
-    pill.addEventListener("click", toggleChat);
-    toggleBtn.addEventListener("click", toggleChat);
-    closeBtn.addEventListener("click", toggleChat);
+    function closeChat() {
+      windowEl.style.display = "none";
+    }
 
-    pillCloseBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      pill.style.display = "none";
-    });
+    // Click bubble → open chat
+    toggleBtn.addEventListener("click", openChat);
+
+    // Click pill (hover message) → open chat
+    pill.addEventListener("click", openChat);
+
+    // Close button inside chat window
+    closeBtn.addEventListener("click", closeChat);
 
     function sendMessage() {
       const text = input.value.trim();
@@ -229,6 +251,7 @@
       userMsg.textContent = text;
       messages.appendChild(userMsg);
 
+      // simple dummy reply
       const botMsg = document.createElement("div");
       botMsg.className = "chatbot-message bot";
       botMsg.textContent = 'Thanks for your message: "' + text + '"';
@@ -247,3 +270,4 @@
   </script>
 </body>
 </html>
+
